@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DocFlip</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: file:; script-src 'self'">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Title Bar (drag region) -->
+  <header id="titlebar">
+    <div class="titlebar-drag"></div>
+    <div class="titlebar-title">
+      <span class="titlebar-icon">⇄</span>
+      <span>DocFlip</span>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="app">
+    <!-- Drop Zone (initial state) -->
+    <section id="dropzone" class="active">
+      <div class="drop-area" id="drop-area">
+        <div class="drop-icon">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <h2 class="drop-title">Drop a file to convert</h2>
+        <p class="drop-subtitle">Markdown (.md) → PDF &nbsp;or&nbsp; PDF → Markdown</p>
+        <button id="browse-btn" class="btn btn-primary">Browse Files</button>
+        <p class="drop-hint">Or press <kbd>⌘O</kbd> to open</p>
+      </div>
+    </section>
+
+    <!-- Workspace (conversion state) -->
+    <section id="workspace" class="hidden">
+      <div class="workspace-panels">
+        <!-- Input Panel -->
+        <div class="panel panel-input">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span class="panel-badge" id="input-badge">MD</span>
+              <span id="input-filename">input.md</span>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="close-file-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <div class="panel-content" id="input-preview"></div>
+        </div>
+
+        <!-- Divider -->
+        <div class="panel-divider">
+          <div class="divider-line"></div>
+          <div class="divider-icon">→</div>
+          <div class="divider-line"></div>
+        </div>
+
+        <!-- Output Panel -->
+        <div class="panel panel-output">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span class="panel-badge panel-badge-output" id="output-badge">PDF</span>
+              <span id="output-label">Preview</span>
+            </div>
+            <button class="btn btn-primary btn-sm" id="export-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Export</span>
+            </button>
+          </div>
+          <div class="panel-content" id="output-preview">
+            <div class="preview-placeholder">
+              <p>Output preview will appear here</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status Bar -->
+      <footer id="statusbar">
+        <div class="status-left">
+          <span class="status-pipeline" id="status-pipeline"></span>
+        </div>
+        <div class="status-center">
+          <span class="status-message" id="status-message"></span>
+        </div>
+        <div class="status-right">
+          <button class="btn btn-ghost btn-xs" id="settings-toggle">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- Settings Drawer -->
+    <aside id="settings-drawer" class="hidden">
+      <div class="settings-overlay" id="settings-overlay"></div>
+      <div class="settings-panel">
+        <div class="settings-header">
+          <h3>Settings</h3>
+          <button class="btn btn-ghost btn-sm" id="settings-close">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <div class="settings-body">
+          <div class="setting-group">
+            <label class="setting-label">PDF Theme</label>
+            <div class="setting-options">
+              <button class="option-btn active" data-theme="light">
+                <span class="option-preview option-light"></span>
+                <span>Light</span>
+              </button>
+              <button class="option-btn" data-theme="ink">
+                <span class="option-preview option-ink"></span>
+                <span>Ink</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label class="setting-label">OCR Mode</label>
+            <select id="ocr-mode" class="setting-select">
+              <option value="auto" selected>Auto — detect when needed</option>
+              <option value="on">On — always use OCR</option>
+              <option value="off">Off — skip OCR</option>
+            </select>
+          </div>
+
+          <div class="setting-group">
+            <label class="setting-label">Image Assets Folder</label>
+            <div class="setting-input-row">
+              <input type="text" id="assets-dir" class="setting-input" value="./assets" readonly>
+              <button class="btn btn-ghost btn-sm" id="browse-assets">Browse</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Loading Overlay -->
+  <div id="loading" class="hidden">
+    <div class="loading-spinner"></div>
+    <p class="loading-text" id="loading-text">Converting...</p>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

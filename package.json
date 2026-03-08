@@ -1,0 +1,22 @@
+{
+  "name": "docflip-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DocFlip — Production-grade Markdown ⇄ PDF converter",
+  "workspaces": [
+    "packages/core",
+    "apps/cli",
+    "apps/desktop"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "test": "vitest run",
+    "dev:desktop": "npm run dev --workspace=apps/desktop",
+    "dev:cli": "npm run dev --workspace=apps/cli"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "vitest": "^1.6.0"
+  }
+}

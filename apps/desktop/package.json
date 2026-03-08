@@ -1,0 +1,20 @@
+{
+    "name": "docflip-desktop",
+    "version": "1.0.0",
+    "description": "DocFlip Desktop — Markdown ⇄ PDF converter with Apple-like UI",
+    "main": "./dist/main.js",
+    "type": "module",
+    "scripts": {
+        "build": "tsc",
+        "dev": "tsc && electron .",
+        "start": "electron ."
+    },
+    "dependencies": {
+        "@docflip/core": "*",
+        "electron": "^30.0.0"
+    },
+    "devDependencies": {
+        "typescript": "^5.4.0",
+        "electron-builder": "^24.13.0"
+    }
+}
